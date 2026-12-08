@@ -5,10 +5,7 @@
 #include <stdio.h>
         using namespace std;
 
-    void insertNode(int key, string data);
-    void displayList();
-    void deleteElement();
-    void wyswietlanieMenu();
+ 
 
     
 
@@ -20,8 +17,12 @@
 
     Node* head = nullptr; //globalny wskaznik zawsze pokazujacy pierszy wezel
     Node* lastAdded;
-    Node* element;
     Node* elementToRemove;
+
+    void insertNode(int key, string data);
+    void displayList();
+    void deleteElement(Node* elementToRemove);
+    void wyswietlanieMenu();
 
     void insertNode(int key, string data) {
         Node* newNode = new Node();
@@ -50,9 +51,11 @@
 
     void displayList() {
         Node* temp = head;
+        int index = 1;
         while (temp != nullptr) {
-            cout << "Key: " << temp->key << ", Data: " << temp->data << endl;
+            cout << index << "Key: " << temp->key << ", Data: " << temp->data << endl;
             temp = temp->next;
+            index++;
         }
     }
 
@@ -81,6 +84,15 @@
                 displayList();
                 cout << "Wybor:";
                 cin >> n;
+
+                Node* elementToRemove = head;
+                int currentIndex = 1;
+                while (elementToRemove != nullptr && currentIndex < n) {
+                    elementToRemove = elementToRemove->next;
+                    currentIndex++;
+                }
+                deleteElement(elementToRemove);
+                cout << "Usunieto element.\n";
                 break;
             }
             case 3: {
@@ -102,7 +114,7 @@
         }
     }
         
-    void deleteElement() {
+    void deleteElement(Node *elementToRemove) {
         
         if (head == elementToRemove && elementToRemove->next==nullptr) {
             head = nullptr;
@@ -111,12 +123,33 @@
             delete elementToRemove;
        }
         
-        if (head == elementToRemove && elementToRemove->next != nullptr) {
+        else if (head == elementToRemove && elementToRemove->next != nullptr) {
             head = head->next;
             delete elementToRemove;
         }
         
+        else if (head != elementToRemove && elementToRemove->next == nullptr) {
+            Node* element = head;
+            while (element != nullptr && element->next != elementToRemove) {
+                element = element->next;
+            }
+            if (element != nullptr) {
+                element->next = nullptr;
+                lastAdded = element;
+            }
+            delete elementToRemove;
+        }
 
+        else {
+            Node* element = head;
+            while (element != nullptr && element->next != elementToRemove) {
+                element = element->next;
+            }
+            if (element != nullptr) {
+                element->next = elementToRemove->next;
+            }
+            delete elementToRemove;
+        }
 
     }
 
